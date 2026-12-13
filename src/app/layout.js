@@ -1,47 +1,61 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Fraunces, Work_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { ClientProviders } from "@/components/providers/ClientProviders";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Display face: headings, the logo and the italic nav links.
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+});
+
+// Body face.
+const workSans = Work_Sans({
+  variable: "--font-work-sans",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+// Colours the browser bar on phones to match the app icon.
+export const viewport = {
+  themeColor: "#0F5257",
+};
+
+const description =
+  "Voyaj makes a plan for each day from your saved reels. Plan with your friends and book in one app.";
 
 export const metadata = {
   metadataBase: new URL('https://voyaj.xyz'),
-  title: "Voyaj | The smartest way to plan your next journey",
-  description: "Voyaj revolutionizes how you explore the world with AI-powered itineraries, authentic local experiences, and seamless travel modes.",
+  title: "Voyaj — Join the waitlist",
+  description,
   keywords: [
-    "AI travel planner", 
-    "smart itineraries", 
-    "travel app", 
-    "vacation planning", 
+    "AI travel planner",
+    "smart itineraries",
+    "travel app",
+    "vacation planning",
     "trip planner",
-    "Instagram travel sync", 
-    "reel to reality", 
-    "group travel planner", 
+    "Instagram travel sync",
+    "reel to reality",
+    "group travel planner",
     "solo travel guide",
-    "best AI travel assistant", 
-    "travel itinerary generator", 
+    "best AI travel assistant",
+    "travel itinerary generator",
     "AI vacation planner",
-    "Voyaj", 
+    "Voyaj",
     "Voyaj travel"
   ],
   openGraph: {
-    title: "Voyaj | Reimagine Travel",
-    description: "The smartest way to plan your next journey. AI-powered curation, beautifully crafted itineraries, and flexible travel modes.",
+    title: "Voyaj — Change your saved reels into booked trips",
+    description,
     url: "https://voyaj.xyz",
     siteName: "Voyaj",
     images: [
       {
-        url: "/images/hero_travel_bg_1777105564032.png", // Using our beautiful hero image as the social preview
+        url: "/images/hero_travel_bg_1777105564032.png",
         width: 1200,
         height: 630,
         alt: "Voyaj Travel App",
@@ -52,8 +66,8 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Voyaj | Reimagine Travel",
-    description: "The smartest way to plan your next journey.",
+    title: "Voyaj — Change your saved reels into booked trips",
+    description,
     images: ["/images/hero_travel_bg_1777105564032.png"],
   },
 };
@@ -62,12 +76,16 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      className={`${fraunces.variable} ${workSans.variable} h-full antialiased`}
+      // Smooth scrolling for #section links, but an instant jump when the page changes.
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-full flex-col">
         <ClientProviders>
-          {children}
+          <Header />
+          <div className="flex-1">{children}</div>
+          <Footer />
           <Analytics />
           <SpeedInsights />
         </ClientProviders>

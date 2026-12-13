@@ -1,43 +1,77 @@
+import { Children, isValidElement } from 'react'
 import { render, screen } from '@testing-library/react'
 import Home from '@/app/page'
-import RootLayout from '@/app/layout'
+import RootLayout, { metadata } from '@/app/layout'
+import Header from '@/components/layout/Header'
+import Footer from '@/components/layout/Footer'
 
-// Mock fonts properly
-jest.mock('next/font/google', () => ({
-  Geist: jest.fn().mockReturnValue({ variable: '--font-geist-sans' }),
-  Geist_Mono: jest.fn().mockReturnValue({ variable: '--font-geist-mono' }),
-}))
-
-// Mock analytics
 jest.mock('@vercel/analytics/next', () => ({
   Analytics: () => <div data-testid="analytics" />,
 }))
 
-// Mock SpeedInsights
 jest.mock('@vercel/speed-insights/next', () => ({
   SpeedInsights: () => <div data-testid="speed-insights" />,
 }))
 
-// Mock components to simplify page test
-jest.mock('@/components/layout/Header', () => function Header() { return <header>Header</header>; })
-jest.mock('@/components/layout/Footer', () => function Footer() { return <footer>Footer</footer>; })
-jest.mock('@/components/sections/Hero', () => function Hero() { return <section>Hero</section>; })
-jest.mock('@/components/sections/Destinations', () => function Destinations() { return <section>Destinations</section>; })
-jest.mock('@/components/sections/Features', () => function Features() { return <section>Features</section>; })
+// Collects the component types in a React element tree without rendering <html>.
+function typesIn(element, found = new Set()) {
+  if (!isValidElement(element)) return found
+  found.add(element.type)
+  Children.forEach(element.props.children, (child) => typesIn(child, found))
+  return found
+}
 
-describe('App Root Components', () => {
-  it('executes RootLayout function', () => {
-    // Calling the function directly to hit the lines without JSDOM nesting issues
-    const res = RootLayout({ children: <div data-testid="child" /> })
-    expect(res).toBeDefined()
+describe('RootLayout', () => {
+  const html = RootLayout({ children: <div data-testid="child" /> })
+
+  it('puts both font variables on <html>', () => {
+    expect(html.props.className).toContain('font-fraunces')
+    expect(html.props.className).toContain('font-work-sans')
   })
 
-  it('renders Home page correctly', () => {
+  it('keeps smooth scrolling for #links but jumps instantly between pages', () => {
+    expect(html.props['data-scroll-behavior']).toBe('smooth')
+  })
+
+  it('shows the header and footer on every page', () => {
+    const types = typesIn(html)
+    expect(types.has(Header)).toBe(true)
+    expect(types.has(Footer)).toBe(true)
+  })
+
+  it('uses the waitlist page title', () => {
+    expect(metadata.title).toBe('Voyaj — Join the waitlist')
+  })
+})
+
+describe('Home page', () => {
+  it('renders every section in order', () => {
     render(<Home />)
-    expect(screen.getByText('Header')).toBeInTheDocument()
-    expect(screen.getByText('Hero')).toBeInTheDocument()
-    expect(screen.getByText('Destinations')).toBeInTheDocument()
-    expect(screen.getByText('Features')).toBeInTheDocument()
-    expect(screen.getByText('Footer')).toBeInTheDocument()
+
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Change your saved reels into booked trips.'
+    )
+    expect(headings).toEqual([
+      'Plan a trip in three steps',
+      'All the parts of your trip are in one plan',
+      'Plan and book in one app.',
+      'Get a place on the waitlist',
+      'Questions and answers',
+    ])
+  })
+
+  it('has the sections that the header links to', () => {
+    render(<Home />)
+    for (const id of ['top', 'how', 'booking', 'waitlist', 'faq']) {
+      expect(document.getElementById(id)).not.toBeNull()
+    }
+  })
+
+  it('shows both waitlist forms', () => {
+    render(<Home />)
+    expect(screen.getByLabelText('Your email address')).toBeInTheDocument()
+    expect(screen.getByLabelText('Email address')).toBeInTheDocument()
+    expect(screen.getByLabelText(/Your first destination/)).toBeInTheDocument()
   })
 })

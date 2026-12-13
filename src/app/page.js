@@ -1,19 +1,24 @@
-import Header from "@/components/layout/Header";
 import Hero from "@/components/sections/Hero";
-import Destinations from "@/components/sections/Destinations";
+import Steps from "@/components/sections/Steps";
 import Features from "@/components/sections/Features";
-import Footer from "@/components/layout/Footer";
+import Booking from "@/components/sections/Booking";
+import Waitlist from "@/components/sections/Waitlist";
+import Faq from "@/components/sections/Faq";
+import { WaitlistProvider } from "@/components/waitlist/WaitlistProvider";
 
+// The header and footer come from app/layout.js.
 export default function Home() {
   return (
-    <div className="container">
-      <Header />
-      <main>
+    <WaitlistProvider>
+      {/* Clips the tilted cards and the hero collage at the screen edges. */}
+      <main className="overflow-x-clip">
         <Hero />
-        <Destinations />
+        <Steps />
         <Features />
+        <Booking />
+        <Waitlist />
+        <Faq />
       </main>
-      <Footer />
-    </div>
+    </WaitlistProvider>
   );
 }

@@ -2,9 +2,21 @@ import '@testing-library/jest-dom'
 
 // Mock fonts globally
 jest.mock('next/font/google', () => ({
-  Geist: () => ({ variable: 'geist-sans' }),
-  Geist_Mono: () => ({ variable: 'geist-mono' }),
+  Fraunces: () => ({ variable: 'font-fraunces' }),
+  Work_Sans: () => ({ variable: 'font-work-sans' }),
 }))
+
+// jsdom has <dialog> but not showModal()/close() (used by the mobile menu).
+if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.setAttribute('open', '')
+  }
+  HTMLDialogElement.prototype.close = function close() {
+    if (!this.hasAttribute('open')) return
+    this.removeAttribute('open')
+    this.dispatchEvent(new Event('close'))
+  }
+}
 
 // Helper to create a mocked DOM element with stable tracking
 const createMockElement = () => {
