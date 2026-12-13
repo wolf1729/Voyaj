@@ -1,5 +1,7 @@
 import { Children, isValidElement } from 'react'
 import { render, screen } from '@testing-library/react'
+import { Analytics } from '@vercel/analytics/next'
+import { SpeedInsights } from '@vercel/speed-insights/next'
 import Home from '@/app/page'
 import RootLayout, { metadata } from '@/app/layout'
 import Header from '@/components/layout/Header'
@@ -14,9 +16,9 @@ jest.mock('@vercel/speed-insights/next', () => ({
 }))
 
 // Collects the component types in a React element tree without rendering <html>.
-function typesIn(element, found = new Set()) {
+function typesIn(element, found = []) {
   if (!isValidElement(element)) return found
-  found.add(element.type)
+  found.push(element.type)
   Children.forEach(element.props.children, (child) => typesIn(child, found))
   return found
 }
@@ -35,8 +37,14 @@ describe('RootLayout', () => {
 
   it('shows the header and footer on every page', () => {
     const types = typesIn(html)
-    expect(types.has(Header)).toBe(true)
-    expect(types.has(Footer)).toBe(true)
+    expect(types).toContain(Header)
+    expect(types).toContain(Footer)
+  })
+
+  it('mounts Vercel Analytics and Speed Insights exactly once across the site', () => {
+    const types = typesIn(html)
+    expect(types.filter(type => type === Analytics)).toHaveLength(1)
+    expect(types.filter(type => type === SpeedInsights)).toHaveLength(1)
   })
 
   it('uses the waitlist page title', () => {
